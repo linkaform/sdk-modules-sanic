@@ -30,6 +30,15 @@ def create_incidencia_by_rondin(params):
         'rondin_data': data.get('rondin_data', {}),
     }, method='post', **params)
 
+def crear_incidencia_desde_rondin(params):
+    data = params.get("data", {})
+    return dispatch("crear_incidencia_desde_rondin", params={
+        'record_id': data.get('record_id', ''),
+        'index': data.get('index', -1),
+        'fecha': data.get('fecha'),
+        'comentario': data.get('comentario'),
+    }, method='post', **params)
+
 def delete_rondin(params):
     data = params.get("data", {})
     return dispatch("delete_rondin", params={
@@ -268,10 +277,28 @@ def run_cron(params):
     }, method='post', **params)
 
 
+def get_incidence_by_id(params):
+    data = params.get("data", {})
+    return dispatch("get_incidence_by_id", params={
+        'record_id': data.get('record_id', ''),
+    }, method='post', **params)
+
+
+def get_inspeccion(params):
+    data = params.get("data", {})
+    return dispatch("get_inspeccion", params={
+        'record_id': data.get('record_id', ''),
+        'rondin_id': data.get('rondin_id', ''),
+    }, method='post', **params)
+
+
 DISPATCHER = {
+    "get_incidence_by_id": get_incidence_by_id,
+    "get_inspeccion": get_inspeccion,
     "create_rondin": create_rondin,
     "claim_rondin": claim_rondin,
     "create_incidencia_by_rondin": create_incidencia_by_rondin,
+    "crear_incidencia_desde_rondin": crear_incidencia_desde_rondin,
     "delete_rondin": delete_rondin,
     "edit_areas_rondin": edit_areas_rondin,
     "get_recorridos": get_recorridos,
