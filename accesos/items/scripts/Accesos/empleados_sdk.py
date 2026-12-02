@@ -104,6 +104,20 @@ def restaurar_password_empleado(params):
                  params)
 
 
+def get_centros_empleado(params):
+    return _post("get_centros_empleado", {'empleado_id': params.get("data", {}).get('empleado_id', '')}, params)
+
+
+def update_centros_empleado(params):
+    data = params.get("data", {})
+    return _post("update_centros_empleado", {'empleado_id': data.get('empleado_id', ''),
+                                             'centros': data.get('centros', [])}, params)
+
+
+def list_nomina_empleado(params):
+    return _post("list_nomina_empleado", _pick(params.get("data", {}), ('empleado_id', 'limit', 'offset')), params)
+
+
 def list_contratos_empleado(params):
     return _post("list_contratos_empleado", _pick(params.get("data", {}), (
         'empleado_id', 'estatus', 'search', 'limit', 'offset')), params)
@@ -143,6 +157,9 @@ DISPATCHER = {
     "levantar_veto_empleado": levantar_veto_empleado,
     "update_preferencias_empleado": update_preferencias_empleado,
     "restaurar_password_empleado": restaurar_password_empleado,
+    "get_centros_empleado": get_centros_empleado,
+    "update_centros_empleado": update_centros_empleado,
+    "list_nomina_empleado": list_nomina_empleado,
     "list_contratos_empleado": list_contratos_empleado,
     "list_contratos_para_ligar": list_contratos_para_ligar,
     "ligar_contrato_empleado": ligar_contrato_empleado,
