@@ -72,6 +72,11 @@ def change_status_contrato(params):
     }, params)
 
 
+def aceptar_contrato(params):
+    data = params.get("data", {})
+    return _post("aceptar_contrato", {'contrato_id': data.get('contrato_id', '')}, params)
+
+
 def get_historial_contrato(params):
     data = params.get("data", {})
     return _post("get_historial_contrato", {'contrato_id': data.get('contrato_id', '')}, params)
@@ -107,6 +112,7 @@ DISPATCHER = {
     "create_contrato": create_contrato,
     "update_contrato": update_contrato,
     "change_status_contrato": change_status_contrato,
+    "aceptar_contrato": aceptar_contrato,
     "get_historial_contrato": get_historial_contrato,
 }
 
