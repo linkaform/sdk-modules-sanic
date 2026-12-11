@@ -2,7 +2,8 @@
 # coding: utf-8
 # Puente entre el script-runner de Django y las rutas /operaciones/* de la pantalla
 # Operaciones > Tareas del front clave10 (script_name="tareas_sdk.py").
-# Spec: specs/operaciones/001-base-comun-y-tareas.md. Mismo patrón que users_sdk.py.
+# Specs: specs/operaciones/001-base-comun-y-tareas.md y 002-modelo-y-ciclo-de-vida.md.
+# Mismo patrón que users_sdk.py.
 import sys, simplejson, lkf_addons
 from middleware.auth import dispatch
 
@@ -43,6 +44,7 @@ def list_tareas(params):
         'dateFrom': data.get('dateFrom', ''),
         'dateTo': data.get('dateTo', ''),
         'filterDate': data.get('filterDate', ''),
+        'locations': data.get('locations') or [],
     }, method='post', **params)
 
 def get_search_fields(params):
@@ -56,6 +58,7 @@ def count_tareas(params):
         'dateFrom': data.get('dateFrom', ''),
         'dateTo': data.get('dateTo', ''),
         'filterDate': data.get('filterDate', ''),
+        'locations': data.get('locations') or [],
     }, method='post', **params)
 
 def get_tarea(params):
@@ -74,22 +77,77 @@ def create_tarea(params):
         'priority': data.get('priority', ''),
         'evidences': data.get('evidences'),
         'photos': data.get('photos'),
+        'type': data.get('type', 'tarea'),
+        'root_cause': data.get('root_cause', ''),
+        'location': data.get('location', ''),
+        'area': data.get('area', ''),
+        'specialty': data.get('specialty', ''),
     }, method='post', **params)
 
 def update_tarea(params):
     data = params.get("data", {})
     # Solo viajan las llaves que mando el front: una llave ausente no se toca.
     payload = {'id': data.get('id', '')}
-    for key in ('title', 'description', 'responsible', 'due_date', 'priority', 'evidences', 'photos'):
+    for key in ('title', 'description', 'responsible', 'due_date', 'priority', 'evidences', 'photos',
+                'type', 'root_cause', 'location', 'area', 'specialty', 'updated_at'):
         if key in data:
             payload[key] = data[key]
     return dispatch("update_tarea", module='operaciones', params=payload, method='post', **params)
 
-def change_status(params):
+# Acciones del ciclo de vida (spec 002), una por cambio de estatus: cada una lleva sus datos y sus
+# permisos. Todas mandan el `updated_at` que leyo el front; si la tarea cambio, Sanic responde 409.
+
+def start_tarea(params):
     data = params.get("data", {})
-    return dispatch("change_status", module='operaciones', params={
+    return dispatch("start_tarea", module='operaciones', params={
         'id': data.get('id', ''),
-        'status': data.get('status', ''),
+        'comment': data.get('comment', ''),
+        'updated_at': data.get('updated_at'),
+    }, method='post', **params)
+
+def pause_tarea(params):
+    data = params.get("data", {})
+    return dispatch("pause_tarea", module='operaciones', params={
+        'id': data.get('id', ''),
+        'wait_reason': data.get('wait_reason', ''),
+        'next_review': data.get('next_review', ''),
+        'comment': data.get('comment', ''),
+        'updated_at': data.get('updated_at'),
+    }, method='post', **params)
+
+def resume_tarea(params):
+    data = params.get("data", {})
+    return dispatch("resume_tarea", module='operaciones', params={
+        'id': data.get('id', ''),
+        'comment': data.get('comment', ''),
+        'updated_at': data.get('updated_at'),
+    }, method='post', **params)
+
+def complete_tarea(params):
+    data = params.get("data", {})
+    return dispatch("complete_tarea", module='operaciones', params={
+        'id': data.get('id', ''),
+        'comment': data.get('comment', ''),
+        'closing_photos': data.get('closing_photos'),
+        'updated_at': data.get('updated_at'),
+    }, method='post', **params)
+
+def discard_tarea(params):
+    data = params.get("data", {})
+    return dispatch("discard_tarea", module='operaciones', params={
+        'id': data.get('id', ''),
+        'discard_reason': data.get('discard_reason', ''),
+        'justification': data.get('justification', ''),
+        'updated_at': data.get('updated_at'),
+    }, method='post', **params)
+
+def reassign_tarea(params):
+    data = params.get("data", {})
+    return dispatch("reassign_tarea", module='operaciones', params={
+        'id': data.get('id', ''),
+        'responsible': data.get('responsible'),
+        'comment': data.get('comment', ''),
+        'updated_at': data.get('updated_at'),
     }, method='post', **params)
 
 def add_comment(params):
@@ -99,6 +157,7 @@ def add_comment(params):
         'text': data.get('text', ''),
         'photos': data.get('photos'),
         'files': data.get('files'),
+        'updated_at': data.get('updated_at'),
     }, method='post', **params)
 
 def get_tarea_options(params):
@@ -114,7 +173,13 @@ DISPATCHER = {
     "get_tarea": get_tarea,
     "create_tarea": create_tarea,
     "update_tarea": update_tarea,
-    "change_status": change_status,
+    # Reemplazan al change_status de la 001.
+    "start_tarea": start_tarea,
+    "pause_tarea": pause_tarea,
+    "resume_tarea": resume_tarea,
+    "complete_tarea": complete_tarea,
+    "discard_tarea": discard_tarea,
+    "reassign_tarea": reassign_tarea,
     "add_comment": add_comment,
     "get_tarea_options": get_tarea_options,
 }
