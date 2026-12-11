@@ -80,6 +80,10 @@ def catalogo_area_empleado(params):
         'location': data.get('location', ''),
     }, method='get', **params)
 
+def catalogo_usuarios(params):
+    # Usuarios para "Asignado a" (2612-1774).
+    return dispatch("catalogo_usuarios_incidencias", params={}, method='get', **params)
+
 def catalogo_incidencias_plano(params):
     # Todos los tipos con su categoría/subcategoría en una sola llamada.
     return dispatch("catalogo_incidencias_plano", params={}, method='get', **params)
@@ -104,6 +108,7 @@ DISPATCHER = {
     "get_incidence_permissions": get_incidence_permissions,
     "catalogo_area_empleado": catalogo_area_empleado,
     "catalogo_incidencias_plano": catalogo_incidencias_plano,
+    "catalogo_usuarios": catalogo_usuarios,
     "get_pdf": get_pdf,
 }
 
