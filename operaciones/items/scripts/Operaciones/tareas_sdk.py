@@ -45,6 +45,7 @@ def list_tareas(params):
         'dateTo': data.get('dateTo', ''),
         'filterDate': data.get('filterDate', ''),
         'locations': data.get('locations') or [],
+        'requests_only': data.get('requests_only'),
     }, method='post', **params)
 
 def get_search_fields(params):
@@ -59,6 +60,7 @@ def count_tareas(params):
         'dateTo': data.get('dateTo', ''),
         'filterDate': data.get('filterDate', ''),
         'locations': data.get('locations') or [],
+        'requests_only': data.get('requests_only'),
     }, method='post', **params)
 
 def get_tarea(params):
@@ -82,6 +84,7 @@ def create_tarea(params):
         'location': data.get('location', ''),
         'area': data.get('area', ''),
         'specialty': data.get('specialty', ''),
+        'extra': data.get('extra'),
     }, method='post', **params)
 
 def update_tarea(params):
@@ -89,7 +92,7 @@ def update_tarea(params):
     # Solo viajan las llaves que mando el front: una llave ausente no se toca.
     payload = {'id': data.get('id', '')}
     for key in ('title', 'description', 'responsible', 'due_date', 'priority', 'evidences', 'photos',
-                'type', 'root_cause', 'location', 'area', 'specialty', 'updated_at'):
+                'type', 'root_cause', 'location', 'area', 'specialty', 'extra', 'updated_at'):
         if key in data:
             payload[key] = data[key]
     return dispatch("update_tarea", module='operaciones', params=payload, method='post', **params)
@@ -129,6 +132,7 @@ def complete_tarea(params):
         'id': data.get('id', ''),
         'comment': data.get('comment', ''),
         'closing_photos': data.get('closing_photos'),
+        'closing_files': data.get('closing_files'),
         'updated_at': data.get('updated_at'),
     }, method='post', **params)
 
