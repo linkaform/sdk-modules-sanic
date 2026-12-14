@@ -4,23 +4,6 @@ import sys, simplejson, lkf_addons
 from middleware.auth import dispatch
 
 
-def exception_from_response(body):
-    """Dict de LKFException a partir de la respuesta de error de Sanic:
-    {"exception": {...}}, el dict interno de LKFException (con "msg") o {"error": "..."}."""
-    if isinstance(body, dict):
-        if isinstance(body.get('exception'), dict):
-            exception = dict(body['exception'])
-        elif 'msg' in body:
-            exception = dict(body)
-        else:
-            exception = {'title': 'Error', 'msg': body.get('error', str(body))}
-    else:
-        exception = {'title': 'Error', 'msg': str(body)}
-    if isinstance(exception.get('msg'), str):
-        exception['msg'] = [exception['msg']]
-    return exception
-
-
 def get_catalog_ubicaciones_formatted(params):
     data = params.get("data", {})
     return dispatch("get_catalog_ubicaciones_formatted", module='location', params={
@@ -147,9 +130,4 @@ if __name__ == "__main__":
     else:
         response = handler(params)
         body = response.json()
-        if response.status_code >= 400:
-            # Igual que LKFException: el mini-back responde success:false con
-            # error.exception y el front muestra el mensaje en vez de un exito.
-            sys.stderr.write('Exception: ' + simplejson.dumps({'exception': exception_from_response(body)}))
-            sys.exit(1)
         sys.stdout.write(simplejson.dumps(body))
