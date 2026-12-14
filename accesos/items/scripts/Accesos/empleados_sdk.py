@@ -121,6 +121,18 @@ def remover_contrato_empleado(params):
     return _post("remover_contrato_empleado", _pick(params.get("data", {}), ('empleado_id', 'contrato_id')), params)
 
 
+def buscar_qr_caseta(params):
+    return _post("buscar_qr_caseta", {'qr_code': params.get("data", {}).get('qr_code', '')}, params)
+
+
+def acceso_empleado(params):
+    return _post("acceso_empleado", _pick(params.get("data", {}), ('qr_code', 'location', 'area')), params)
+
+
+def salida_empleado(params):
+    return _post("salida_empleado", _pick(params.get("data", {}), ('qr_code', 'location', 'area')), params)
+
+
 DISPATCHER = {
     "list_empleados": list_empleados,
     "get_empleado": get_empleado,
@@ -144,6 +156,9 @@ DISPATCHER = {
     "ligar_contrato_empleado": ligar_contrato_empleado,
     "editar_perfiles_contrato_empleado": editar_perfiles_contrato_empleado,
     "remover_contrato_empleado": remover_contrato_empleado,
+    "buscar_qr_caseta": buscar_qr_caseta,
+    "acceso_empleado": acceso_empleado,
+    "salida_empleado": salida_empleado,
 }
 
 if __name__ == "__main__":
