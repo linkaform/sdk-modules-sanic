@@ -12,24 +12,6 @@ OPCIONES = ("invitar_conexion", "ver_invitacion", "canjear_invitacion", "revisar
             "list_conexiones", "estado_conexion")
 
 
-def raise_for_error(response):
-    """ Si sanic respondio un error (>= 400) se relanza como excepcion, para que el
-    runner regrese success false y la otra cuenta reciba el motivo. """
-    if response.status_code < 400:
-        return
-    try:
-        body = response.json()
-    except ValueError:
-        body = {}
-    if not isinstance(body, dict):
-        body = {'msg': [str(body)]}
-    exception = body.get('exception') if isinstance(body.get('exception'), dict) else body
-    exception.setdefault('title', 'Conexiones')
-    exception.setdefault('msg', [str(exception.get('error') or response.text[:300] or 'HTTP %s' % response.status_code)])
-    exception.setdefault('status_code', response.status_code)
-    raise Exception(simplejson.dumps({'exception': exception}))
-
-
 if __name__ == "__main__":
     params = simplejson.loads(sys.argv[2])
     data = dict(params.get("data", {}))
@@ -40,5 +22,4 @@ if __name__ == "__main__":
         for k in ("script_name", "script_id", "account_id"):
             data.pop(k, None)
         response = dispatch(f"conexiones/{option}", module='accesos', params=data, method='post', **params)
-        raise_for_error(response)
         sys.stdout.write(simplejson.dumps(response.json()))
