@@ -23,5 +23,6 @@ if __name__ == "__main__":
         'location': data.get('location', ''),
         'area': data.get('area', ''),
         'token': data.get('token', ''),
+        'roles': data.get('roles') or [],  # roles elegidos al iniciar turno (option turno)
     }, method='post', **params)
     sys.stdout.write(simplejson.dumps(response.json()))
