@@ -30,7 +30,7 @@ def get_bitac_transportista_record(api_key, params, record_id):
 BITAC_RECORDS_FILTERS = (
     "date_from", "date_to", "tipo_de_vehiculo", "proveedor_cliente", "anden_asignado",
     "estatus", "tipo_de_operacion", "conductor", "material", "search",
-    "skip", "limit", "pagination", "facets",
+    "skip", "limit", "pagination", "facets", "locations",
 )
 
 def get_bitac_transportista_records(api_key, params, data):
@@ -75,7 +75,7 @@ def get_search_fields(api_key, params):
     return dispatch_with_api_key("get_search_fields_transportistas", api_key, params={}, method='get', **params)
 
 def get_search_counts(api_key, params, data):
-    query = {k: data.get(k) for k in ("date_from", "date_to", "facets", "candidates") if data.get(k) is not None}
+    query = {k: data.get(k) for k in ("date_from", "date_to", "facets", "candidates", "locations") if data.get(k) is not None}
     return dispatch_with_api_key("get_search_counts_transportistas", api_key, params=query, method='post', **params)
 
 def get_inspeccion_record(api_key, params, record_id, tipo):
@@ -146,10 +146,4 @@ if __name__ == "__main__":
     else:
         response = action()
         body = response.json()
-        if response.status_code >= 400:
-            # Mismo formato que un LKFException del script viejo: el mini-back
-            # lo extrae del stderr y responde success:false con error.exception.
-            exception = body if 'msg' in body else {'title': 'Error', 'msg': [body.get('error', str(body))]}
-            sys.stderr.write('Exception: ' + simplejson.dumps({'exception': exception}))
-            sys.exit(1)
         sys.stdout.write(simplejson.dumps(body))
