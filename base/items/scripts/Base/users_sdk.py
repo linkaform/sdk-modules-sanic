@@ -39,6 +39,8 @@ def create_user(params):
         'empleado_nombre': data.get('empleado_nombre', ''),
         'timezone': data.get('timezone', ''),
         'language': data.get('language', ''),
+        # Opcional: con contraseña el usuario queda activado y sin correo (2612-1873).
+        'password': data.get('password', ''),
     }, method='post', **params)
 
 def update_user(params):
