@@ -4,38 +4,13 @@ import sys, simplejson, lkf_addons
 from middleware.auth import dispatch
 
 
-def exception_from_response(body):
-    """Arma el dict de LKFException a partir de la respuesta de error de Sanic.
-
-    La ruta /update_area responde {"exception": {...}} en sus validaciones; si el
-    servicio lanza LKFException, el error handler de Sanic responde el dict
-    interno (con "msg"); y un error no controlado llega como {"error": "..."}.
-    """
-    if isinstance(body, dict):
-        if isinstance(body.get('exception'), dict):
-            exception = dict(body['exception'])
-        elif 'msg' in body:
-            exception = dict(body)
-        else:
-            exception = {'title': 'Error', 'msg': body.get('error', str(body))}
-    else:
-        exception = {'title': 'Error', 'msg': str(body)}
-    if isinstance(exception.get('msg'), str):
-        exception['msg'] = [exception['msg']]  # LKFException manda msg como lista
-    return exception
-
-
 def write_response(response):
-    """Escribe la respuesta de Sanic. Si es un error (>= 400), el script falla
-    igual que LKFException: el hook muestra el mensaje y, desde el front, el
-    mini-back responde success:false con error.exception (lo lee errorMsj)."""
+    """Escribe la respuesta de Sanic. Un error (>= 400) no llega aquí: dispatch()
+    ya lanzó y el script falla igual que LKFException."""
     try:
         body = response.json()
     except ValueError:
         body = {'error': f'Respuesta inválida del servidor (HTTP {response.status_code}).'}
-    if response.status_code >= 400:
-        sys.stderr.write('Exception: ' + simplejson.dumps({'exception': exception_from_response(body)}))
-        sys.exit(1)
     sys.stdout.write(simplejson.dumps(body))
 
 
