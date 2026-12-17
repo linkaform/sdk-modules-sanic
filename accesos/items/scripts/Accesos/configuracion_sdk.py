@@ -7,27 +7,6 @@ import sys, simplejson, lkf_addons
 from middleware.auth import dispatch
 
 
-def raise_for_error(response):
-    """ Si sanic respondio un error (>= 400) se relanza como excepcion, para que el
-    runner regrese success false y el front reciba {"exception": {...}}. """
-    if response.status_code < 400:
-        return
-    try:
-        body = response.json()
-    except ValueError:
-        body = {}
-    if not isinstance(body, dict):
-        body = {'msg': [str(body)]}
-    if body.get('traceback'):
-        print('--- traceback sanic [request_id=%s] HTTP %s ---\n%s' % (
-            body.get('request_id'), response.status_code, body['traceback']))
-    exception = body.get('exception') if isinstance(body.get('exception'), dict) else body
-    exception.setdefault('title', 'Error')
-    exception.setdefault('msg', [str(exception.get('error') or response.text[:300] or 'HTTP %s' % response.status_code)])
-    exception.setdefault('status_code', response.status_code)
-    raise Exception(simplejson.dumps({'exception': exception}))
-
-
 def _post(end_point, payload, params):
     return dispatch(f"configuracion/{end_point}", module='accesos', params=payload, method='post', **params)
 
@@ -126,7 +105,18 @@ def calificar_participante(params):
                                             'calificaciones': data.get('calificaciones', {})}, params)
 
 
+def get_umbral_ia(params):
+    return _post("get_umbral_ia", {}, params)
+
+
+def set_umbral_ia(params):
+    # Vacío = apagado (la IA no aprueba sola).
+    return _post("set_umbral_ia", {'umbral': params.get("data", {}).get('umbral') or ""}, params)
+
+
 DISPATCHER = {
+    "get_umbral_ia": get_umbral_ia,
+    "set_umbral_ia": set_umbral_ia,
     "get_participantes": get_participantes,
     "inscribir_participantes": inscribir_participantes,
     "quitar_participante": quitar_participante,
@@ -156,5 +146,4 @@ if __name__ == "__main__":
         sys.stdout.write(simplejson.dumps(response))
     else:
         response = handler(params)
-        raise_for_error(response)
         sys.stdout.write(simplejson.dumps(response.json()))

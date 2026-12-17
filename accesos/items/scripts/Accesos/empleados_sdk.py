@@ -7,27 +7,6 @@ import sys, simplejson, lkf_addons
 from middleware.auth import dispatch
 
 
-def raise_for_error(response):
-    """ Si sanic respondio un error (>= 400) se relanza como excepcion, para que el
-    runner regrese success false y el front reciba {"exception": {...}}. """
-    if response.status_code < 400:
-        return
-    try:
-        body = response.json()
-    except ValueError:
-        body = {}
-    if not isinstance(body, dict):
-        body = {'msg': [str(body)]}
-    if body.get('traceback'):
-        print('--- traceback sanic [request_id=%s] HTTP %s ---\n%s' % (
-            body.get('request_id'), response.status_code, body['traceback']))
-    exception = body.get('exception') if isinstance(body.get('exception'), dict) else body
-    exception.setdefault('title', 'Error')
-    exception.setdefault('msg', [str(exception.get('error') or response.text[:300] or 'HTTP %s' % response.status_code)])
-    exception.setdefault('status_code', response.status_code)
-    raise Exception(simplejson.dumps({'exception': exception}))
-
-
 def _post(end_point, payload, params):
     return dispatch(f"empleados/{end_point}", module='accesos', params=payload, method='post', **params)
 
@@ -142,6 +121,19 @@ def remover_contrato_empleado(params):
     return _post("remover_contrato_empleado", _pick(params.get("data", {}), ('empleado_id', 'contrato_id')), params)
 
 
+def buscar_qr_caseta(params):
+    return _post("buscar_qr_caseta", {'qr_code': params.get("data", {}).get('qr_code', '')}, params)
+
+
+def acceso_empleado(params):
+    return _post("acceso_empleado", _pick(params.get("data", {}), (
+        'qr_code', 'location', 'area', 'autorizar', 'motivo_autorizacion')), params)
+
+
+def salida_empleado(params):
+    return _post("salida_empleado", _pick(params.get("data", {}), ('qr_code', 'location', 'area')), params)
+
+
 DISPATCHER = {
     "list_empleados": list_empleados,
     "get_empleado": get_empleado,
@@ -165,6 +157,9 @@ DISPATCHER = {
     "ligar_contrato_empleado": ligar_contrato_empleado,
     "editar_perfiles_contrato_empleado": editar_perfiles_contrato_empleado,
     "remover_contrato_empleado": remover_contrato_empleado,
+    "buscar_qr_caseta": buscar_qr_caseta,
+    "acceso_empleado": acceso_empleado,
+    "salida_empleado": salida_empleado,
 }
 
 if __name__ == "__main__":
@@ -177,5 +172,4 @@ if __name__ == "__main__":
         sys.stdout.write(simplejson.dumps(response))
     else:
         response = handler(params)
-        raise_for_error(response)
         sys.stdout.write(simplejson.dumps(response.json()))
