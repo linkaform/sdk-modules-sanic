@@ -126,7 +126,8 @@ def buscar_qr_caseta(params):
 
 
 def acceso_empleado(params):
-    return _post("acceso_empleado", _pick(params.get("data", {}), ('qr_code', 'location', 'area')), params)
+    return _post("acceso_empleado", _pick(params.get("data", {}), (
+        'qr_code', 'location', 'area', 'autorizar', 'motivo_autorizacion')), params)
 
 
 def salida_empleado(params):
