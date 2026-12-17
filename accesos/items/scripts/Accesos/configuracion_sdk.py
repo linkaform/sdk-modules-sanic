@@ -105,7 +105,18 @@ def calificar_participante(params):
                                             'calificaciones': data.get('calificaciones', {})}, params)
 
 
+def get_umbral_ia(params):
+    return _post("get_umbral_ia", {}, params)
+
+
+def set_umbral_ia(params):
+    # Vacío = apagado (la IA no aprueba sola).
+    return _post("set_umbral_ia", {'umbral': params.get("data", {}).get('umbral') or ""}, params)
+
+
 DISPATCHER = {
+    "get_umbral_ia": get_umbral_ia,
+    "set_umbral_ia": set_umbral_ia,
     "get_participantes": get_participantes,
     "inscribir_participantes": inscribir_participantes,
     "quitar_participante": quitar_participante,
