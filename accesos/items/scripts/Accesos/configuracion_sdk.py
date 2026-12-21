@@ -59,7 +59,8 @@ def get_aplicacion_recurso(params):
 def list_sesiones(params):
     data = params.get("data", {})
     return _post("list_sesiones", {k: data.get(k) for k in (
-        'tipo', 'modalidad', 'estatus', 'desde', 'hasta', 'search', 'limit', 'offset') if data.get(k) is not None}, params)
+        'tipo', 'modalidad', 'estatus', 'desde', 'hasta', 'search', 'limit', 'offset', 'empleado_id')
+        if data.get(k) is not None}, params)
 
 
 def get_sesion(params):
