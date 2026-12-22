@@ -84,6 +84,10 @@ def catalogo_usuarios(params):
     # Usuarios para "Asignado a" (2612-1774).
     return dispatch("catalogo_usuarios_incidencias", params={}, method='get', **params)
 
+def get_tags_incidencias(params):
+    # Tags que la cuenta configuró para incidencias (2612-1908).
+    return dispatch("get_tags_incidencias", params={}, method='get', **params)
+
 def catalogo_incidencias_plano(params):
     # Todos los tipos con su categoría/subcategoría en una sola llamada.
     return dispatch("catalogo_incidencias_plano", params={}, method='get', **params)
@@ -109,6 +113,7 @@ DISPATCHER = {
     "catalogo_area_empleado": catalogo_area_empleado,
     "catalogo_incidencias_plano": catalogo_incidencias_plano,
     "catalogo_usuarios": catalogo_usuarios,
+    "get_tags_incidencias": get_tags_incidencias,
     "get_pdf": get_pdf,
 }
 
