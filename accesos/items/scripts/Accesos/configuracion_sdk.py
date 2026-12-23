@@ -115,7 +115,20 @@ def set_umbral_ia(params):
     return _post("set_umbral_ia", {'umbral': params.get("data", {}).get('umbral') or ""}, params)
 
 
+def save_revision_ia(params):
+    data = params.get("data", {})
+    return _post("save_revision_ia", {k: data.get(k) for k in ('requerimiento_id', 'criterios', 'prompt_ia')}, params)
+
+
+def probar_revision_ia(params):
+    data = params.get("data", {})
+    return _post("probar_revision_ia", {k: data.get(k) for k in (
+        'archivo', 'criterios', 'prompt_ia', 'requerimiento_id', 'nombre', 'ambito')}, params)
+
+
 DISPATCHER = {
+    "save_revision_ia": save_revision_ia,
+    "probar_revision_ia": probar_revision_ia,
     "get_umbral_ia": get_umbral_ia,
     "set_umbral_ia": set_umbral_ia,
     "get_participantes": get_participantes,
