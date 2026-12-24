@@ -921,36 +921,38 @@ class Accesos( Accesos):
                 if ultima_fecha and ahora > ultima_fecha + timedelta(minutes=15):
                     rondines_en_proceso_vencidos.append(rondin)
 
-        rondines_ids = []
         rondines_expirados = rondines_expirados + rondines_en_proceso_vencidos
-        for rondin in rondines_expirados:
-            rondines_ids.append(rondin.get('_id'))
-
-        db_name = f'clave_{user_id}'
-        cr_db = self.get_couch_user_db(db_name)
-
-        records = list(cr_db.find({
-            "selector": {"_id": {"$in": rondines_ids}}
-        }))
-
-        records_recived = list(cr_db.find({
-            "selector": {"type": "rondin", "status": "received"}
-        }))
-        records += records_recived
-        to_delete = [{"_id": r["_id"], "_rev": r["_rev"], "_deleted": True} for r in records]
-        batch_size = 300
-        for i in range(0, len(to_delete), batch_size):
-            cr_db.update(to_delete[i:i + batch_size])
+        rondines_ids = [r.get('_id') for r in rondines_expirados]
+        if not rondines_ids:
+            return "No hay rondines por cerrar"
 
         answers[self.f['estatus_del_recorrido']] = 'cerrado'
         answers[self.f['fecha_fin_rondin']] = ahora_cierre.strftime('%Y-%m-%d %H:%M:%S')
+        res = self.lkf_api.patch_multi_record(answers=answers, form_id=self.BITACORA_RONDINES, record_id=rondines_ids)
+        if res.get('status_code') not in (200, 201, 202):
+            return res
 
-        if answers:
-            res = self.lkf_api.patch_multi_record(answers=answers, form_id=self.BITACORA_RONDINES, record_id=rondines_ids)
-            if res.get('status_code') == 201 or res.get('status_code') == 202:
-                return res
-            else:
-                return res
+        por_rondinero = {}
+        for rondin in rondines_expirados:
+            rondinero = self.unlist(rondin.get('rondinero_id', 0))
+            if rondinero:
+                por_rondinero.setdefault(rondinero, []).append(rondin.get('_id'))
+        for rondinero, ids in por_rondinero.items():
+            self._quitar_de_bandeja(rondinero, ids)
+        return res
+
+    def _quitar_de_bandeja(self, user_id, ids, lote=300):
+        """Quita de la bandeja de un usuario solo los rondines de `ids`. Si no tiene
+        bandeja o CouchDB falla, el rondín se cierra igual en LinkaForm."""
+        try:
+            cr_db = self.lkf_api.couch.set_db(f'clave_{user_id}')
+            for i in range(0, len(ids), lote):
+                docs = cr_db.find({"selector": {"_id": {"$in": ids[i:i + lote]}}, "limit": lote})
+                borrar = [{"_id": d["_id"], "_rev": d["_rev"], "_deleted": True} for d in docs]
+                if borrar:
+                    cr_db.update(borrar)
+        except Exception as e:
+            print(f"close_rondines: no se pudo limpiar la bandeja de {user_id}: {type(e).__name__}")
 
     # --- Áreas: overrides temporales para probar en caliente (sin rebuild)
     # antes de que el build real tome lo ya agregado en addons/accesos/service.py ---
