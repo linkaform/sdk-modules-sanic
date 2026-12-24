@@ -119,6 +119,10 @@ def get_umbral_ia(params):
     return _post("get_umbral_ia", {}, params)
 
 
+def get_contadores_ia(params):
+    return _post("get_contadores_ia", {}, params)
+
+
 def set_umbral_ia(params):
     # Vacío = apagado (la IA no aprueba sola).
     return _post("set_umbral_ia", {'umbral': params.get("data", {}).get('umbral') or ""}, params)
@@ -139,6 +143,7 @@ DISPATCHER = {
     "save_revision_ia": save_revision_ia,
     "probar_revision_ia": probar_revision_ia,
     "get_umbral_ia": get_umbral_ia,
+    "get_contadores_ia": get_contadores_ia,
     "get_vigencia_qr": get_vigencia_qr,
     "set_vigencia_qr": set_vigencia_qr,
     "set_umbral_ia": set_umbral_ia,
