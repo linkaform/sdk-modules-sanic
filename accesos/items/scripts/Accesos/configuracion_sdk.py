@@ -106,6 +106,15 @@ def calificar_participante(params):
                                             'calificaciones': data.get('calificaciones', {})}, params)
 
 
+def get_vigencia_qr(params):
+    return _post("get_vigencia_qr", {}, params)
+
+
+def set_vigencia_qr(params):
+    # vacío = apagada (la caseta acepta el QR sin importar cuándo se generó)
+    return _post("set_vigencia_qr", {'horas': params.get("data", {}).get('horas') or ""}, params)
+
+
 def get_umbral_ia(params):
     return _post("get_umbral_ia", {}, params)
 
@@ -130,6 +139,8 @@ DISPATCHER = {
     "save_revision_ia": save_revision_ia,
     "probar_revision_ia": probar_revision_ia,
     "get_umbral_ia": get_umbral_ia,
+    "get_vigencia_qr": get_vigencia_qr,
+    "set_vigencia_qr": set_vigencia_qr,
     "set_umbral_ia": set_umbral_ia,
     "get_participantes": get_participantes,
     "inscribir_participantes": inscribir_participantes,
