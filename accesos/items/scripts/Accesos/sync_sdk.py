@@ -9,7 +9,7 @@ import sys, simplejson, lkf_addons
 from middleware.auth import dispatch
 
 OPCIONES = ("ping", "contrato", "cumplimiento", "decision_documento", "aceptar_contrato", "documento",
-            "pedir_contratos", "conexion_estado", "personal")
+            "pedir_contratos", "conexion_estado", "personal", "cuadrar_documentos")
 
 
 if __name__ == "__main__":

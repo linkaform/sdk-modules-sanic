@@ -62,6 +62,10 @@ def get_qr_empleado(params):
     return _post("get_qr_empleado", {'empleado_id': params.get("data", {}).get('empleado_id', '')}, params)
 
 
+def notificar_empleados(params):
+    return _post("notificar_empleados", _pick(params.get("data", {}), ('empleado_ids', 'tipo')), params)
+
+
 def vetar_empleado(params):
     data = params.get("data", {})
     return _post("vetar_empleado", {'empleado_id': data.get('empleado_id', ''), 'motivo': data.get('motivo', '')},
@@ -145,6 +149,7 @@ DISPATCHER = {
     "cargar_empleados": cargar_empleados,
     "list_documentos_empleado": list_documentos_empleado,
     "get_qr_empleado": get_qr_empleado,
+    "notificar_empleados": notificar_empleados,
     "vetar_empleado": vetar_empleado,
     "levantar_veto_empleado": levantar_veto_empleado,
     "update_preferencias_empleado": update_preferencias_empleado,
