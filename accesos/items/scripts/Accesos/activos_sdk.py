@@ -22,6 +22,7 @@ OPCIONES = {
     "change_estado_activo": ("activo_id", "estado"),
     "delete_activo": ("activo_id",),
     "list_concesiones_activo": ("activo_id",),
+    "ligar_activos_contrato": ("contrato_id", "equipo_id", "activo_ids"),
     "analizar_foto_activo": ("archivo",),
     "list_mantenimientos": ("activo_id",),
     "save_mantenimiento": ("mantenimiento", "mantenimiento_id"),
