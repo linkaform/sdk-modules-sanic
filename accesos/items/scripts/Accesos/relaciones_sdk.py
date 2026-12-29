@@ -76,7 +76,19 @@ def notificar_incumplimientos(params):
         'relacion_ids', 'motivo', 'requerimiento_id') if data.get(k) is not None}, params)
 
 
+def get_equivalencias(params):
+    return _post("get_equivalencias", {'relacion_id': params.get("data", {}).get('relacion_id', '')}, params)
+
+
+def save_equivalencias(params):
+    data = params.get("data", {})
+    return _post("save_equivalencias", {
+        'relacion_id': data.get('relacion_id', ''), 'filas': data.get('filas', [])}, params)
+
+
 DISPATCHER = {
+    "get_equivalencias": get_equivalencias,
+    "save_equivalencias": save_equivalencias,
     "get_incumplimientos": get_incumplimientos,
     "notificar_incumplimientos": notificar_incumplimientos,
     "get_asignacion_requerimientos": get_asignacion_requerimientos,
