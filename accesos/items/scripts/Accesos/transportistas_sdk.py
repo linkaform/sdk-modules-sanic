@@ -34,6 +34,9 @@ BITAC_RECORDS_FILTERS = (
 )
 
 def get_bitac_transportista_records(api_key, params, data):
+    # La app manda solo "fecha" (un día); el front manda el rango.
+    fecha = data.get("fecha")
+    data = {**data, "date_from": data.get("date_from") or fecha, "date_to": data.get("date_to") or fecha}
     filters = {k: data[k] for k in BITAC_RECORDS_FILTERS if data.get(k) is not None}
     return dispatch_with_api_key("get_bitac_transportista_records", api_key, params=filters, method='post', **params)
 
